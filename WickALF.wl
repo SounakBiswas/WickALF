@@ -1,4 +1,5 @@
 (* ::Package:: *)
+
 BeginPackage["WickALF`"]
 Remove["WickALF`*"]
 addFermion::usage = "adds a fermion operator, specified as \!\(\*SubscriptBox[\(c\), \(site, color\)]\)[time], or Dag[\!\(\*SubscriptBox[\(c\), \(site, color\)]\)[time]], omitting the time index also works."
@@ -25,12 +26,18 @@ ferimonQ;
 addFermion[c_]:=Module[{k},
  fermionQ[Subscript[c, a_,b_]]:=True;
 fermionQ[Subscript[c, a_,b_][t_]]:=True;
- fermionQ[Dag[Subscript[c, a_,b_]]]:=True;
-fermionQ[Dag[Subscript[c, a_,b_][t_]]]:=True;
+ fermionQ[SuperDagger[Subscript[c, a_,b_]]]:=True;
+fermionQ[SuperDagger[Subscript[c, a_,b_]][t_]]:=True;
 ];
+ClearAll[CenterDot]
+ClearAll[Format]
+ClearAll[SuperDagger]
+
+Dag[x_]:=SuperDagger[x]
+SuperDagger[Subscript[x_,a_,b_][t_]]:=SuperDagger[Subscript[x,a,b]][t]
+Subscript[HoldPattern[SuperDagger[x_]],a_,b_]:=SuperDagger[Subscript[x,a,b]]
 
 (*define operator products*)
-ClearAll[CenterDot]
 SetAttributes[CenterDot,{Flat}]
 Verbatim[CenterDot][x_]:=x
 
@@ -43,12 +50,12 @@ Verbatim[CenterDot][p___,y_ ,q___]:=y CenterDot[p,q]/;(Not[MatchQ[fermionQ[y],Tr
 
 
 Format[gIndex[c_,i_],StandardForm]=Subscript[i,c];
-Format[HoldPattern[Dag[Subscript[x_, i_,j_]]],StandardForm]:=Superscript[Subscript[x, i,j],\[Dagger]]/;(MatchQ[fermionQ[Subscript[x, i,j]],True])
-Format[HoldPattern[Dag[Subscript[x_, i_,j_][t_]]],StandardForm]:=Superscript[Subscript[x, i,j],\[Dagger]][t]/;(MatchQ[fermionQ[Subscript[x, i,j]],True])
-Dag[HoldPattern[CenterDot[x__]]]:=CenterDot[Sequence@@(Dag/@Reverse[{x}])];
-Dag[x_ y_]:= Conjugate[x] Dag[y]/;(Not[MatchQ[fermionQ[x],True]] && FreeQ[x,CenterDot] &&FreeQ[x,Pattern]);
-Dag[x_ ]:= Conjugate[x]/;(Not[MatchQ[fermionQ[x],True]] && FreeQ[x,CenterDot]&&FreeQ[x,Pattern]);
-Dag[x_+y_]:=Dag[x]+Dag[y];
+(*Format[HoldPattern[SuperDagger[Subscript[x_, i_,j_]]],StandardForm]:=Superscript[Subscript[x, i,j],\[Dagger]]/;(MatchQ[fermionQ[Subscript[x, i,j]],True])
+Format[HoldPattern[SuperDagger[Subscript[x_, i_,j_][t_]]],StandardForm]:=Superscript[Subscript[x, i,j],\[Dagger]][t]/;(MatchQ[fermionQ[Subscript[x, i,j]],True])*)
+SuperDagger[HoldPattern[CenterDot[x__]]]:=CenterDot[Sequence@@(SuperDagger/@Reverse[{x}])];
+SuperDagger[x_ y_]:= Conjugate[x] SuperDagger[y]/;(Not[MatchQ[fermionQ[x],True]] && FreeQ[x,CenterDot] &&FreeQ[x,Pattern]);
+SuperDagger[x_ ]:= Conjugate[x]/;(Not[MatchQ[fermionQ[x],True]] && FreeQ[x,CenterDot]&&FreeQ[x,Pattern]);
+SuperDagger[x_+y_]:=SuperDagger[x]+SuperDagger[y];
 
 
 
@@ -67,29 +74,29 @@ WickD[exp:Verbatim[CenterDot][z__]]:=Plus@@((WickD[exp[[1]]\[CenterDot]exp[[#]]]
 MyDelta[{a_,i_},{b_,j_}]:= If[a===b && i===j , 1,0]
 
 
-GFT[Dag[Subscript[c_, i_,s_:0][T1_]],Dag[Subscript[b_, j_,t2_:0][T2_]  ]]:=0
+(*GFT[SuperDagger[Subscript[c_, i_,s_:0][T1_]],SuperDagger[Subscript[b_, j_,t2_:0][T2_]  ]]:=0
 GFT[Subscript[c_, i_,s_:0][T1_], Subscript[b_, j_,t2_:0][T2_]    ]:=0
-GFT[Dag[Subscript[c_, i_,s_:0][T1_]],Subscript[b_, j_,t2_:0][T2_]  ]:=Inactive[GF][Dag[Subscript[c, i,s][T1]],Subscript[b, j,t2][T2]  ]
-GFT[Subscript[c_, i_,s_:0][T1_],Dag[Subscript[b_, j_,t2_:0][T2_]]    ]:=Inactive[GF][Subscript[c, i,s][T1],Dag[Subscript[b, j,t2][T2]]    ]
+GFT[SuperDagger[Subscript[c_, i_,s_:0][T1_]],Subscript[b_, j_,t2_:0][T2_]  ]:=Inactive[GF][SuperDagger[Subscript[c, i,s][T1]],Subscript[b, j,t2][T2]  ]
+GFT[Subscript[c_, i_,s_:0][T1_],SuperDagger[Subscript[b_, j_,t2_:0][T2_]]    ]:=Inactive[GF][Subscript[c, i,s][T1],SuperDagger[Subscript[b, j,t2][T2]]    ]*)
 (*GFT[Dag[Subscript[c_, i_,s_:0][T1_]],Subscript[b_, j_,t2_:0][T2_]  ]:=G[Subscript[i,s,T1], Subscript[j,t2,T2]]
 GFT[Subscript[c_, i_,s_:0][T1_],Dag[Subscript[b_, j_,t2_:0][T2_]]    ]:=Gp[Subscript[i,s,T1], Subscript[j,t2,T2]]*)
 
 ClearAll[GF];
 SetAttributes[GF,{}];
 
-GF[Dag[Subscript[c_, i_,s_:0]],Subscript[b_, j_,t2_:0]           ]:=If[MatchQ[s,t2],GRC[gIndex[c,i],gIndex[b,j],s],0];
-GF[Subscript[c_, i_,s_:0],Dag[Subscript[b_, j_,t2_:0]]             ]:=If[MatchQ[s,t2],GR[gIndex[c,i],gIndex[b,j],s],0];
+GF[SuperDagger[Subscript[c_, i_,s_:0]],Subscript[b_, j_,t2_:0]           ]:=If[MatchQ[s,t2],GRC[gIndex[c,i],gIndex[b,j],s],0];
+GF[Subscript[c_, i_,s_:0],SuperDagger[Subscript[b_, j_,t2_:0]]             ]:=If[MatchQ[s,t2],GR[gIndex[c,i],gIndex[b,j],s],0];
 
 
-GF[Dag[Subscript[c_, i_,s_:0][T]],Subscript[b_, j_,t2_:0][T]]:=If[MatchQ[s,t2],MyDelta[{c,i},{b,j}]-Gtt[gIndex[b,j],gIndex[c,i],s],0];
-GF[Dag[Subscript[c_, i_,s_:0][T]],Subscript[b_, j_,t2_:0][0]]:=If[MatchQ[s,t2],-G0t[gIndex[b,j],gIndex[c,i],s],0];
-GF[Dag[Subscript[c_, i_,s_:0][0]],Subscript[b_, j_,t2_:0][T]]:=If[MatchQ[s,t2],-Gt0[gIndex[b,j],gIndex[c,i],s],0];
-GF[Dag[Subscript[c_, i_,s_:0][0]],Subscript[b_, j_,t2_:0][0]]:=If[MatchQ[s,t2],MyDelta[{c,i},{b,j}]-G00[gIndex[b,j],gIndex[c,i],s],0];
+GF[SuperDagger[Subscript[c_, i_,s_:0]][T],Subscript[b_, j_,t2_:0][T]]:=If[MatchQ[s,t2],MyDelta[{c,i},{b,j}]-Gtt[gIndex[b,j],gIndex[c,i],s],0];
+GF[SuperDagger[Subscript[c_, i_,s_:0]][T],Subscript[b_, j_,t2_:0][0]]:=If[MatchQ[s,t2],-G0t[gIndex[b,j],gIndex[c,i],s],0];
+GF[SuperDagger[Subscript[c_, i_,s_:0]][0],Subscript[b_, j_,t2_:0][T]]:=If[MatchQ[s,t2],-Gt0[gIndex[b,j],gIndex[c,i],s],0];
+GF[SuperDagger[Subscript[c_, i_,s_:0]][0],Subscript[b_, j_,t2_:0][0]]:=If[MatchQ[s,t2],MyDelta[{c,i},{b,j}]-G00[gIndex[b,j],gIndex[c,i],s],0];
 
-GF[Subscript[b_, j_,t2_:0][T], Dag[Subscript[c_, i_,s_:0][T]]]:=If[MatchQ[s,t2],Gtt[gIndex[b,j],gIndex[c,i],s],0];
-GF[Subscript[b_, j_,t2_:0][T],Dag[Subscript[c_, i_,s_:0][0]]]:=If[MatchQ[s,t2],Gt0[gIndex[b,j],gIndex[c,i],s],0];
-GF[Subscript[b_, j_,t2_:0][0],Dag[Subscript[c_, i_,s_:0][T]]]:=If[MatchQ[s,t2],G0t[gIndex[b,j],gIndex[c,i],s],0];
-GF[Subscript[b_, j_,t2_:0][0], Dag[Subscript[c_, i_,s_:0][0]]]:=If[MatchQ[s,t2],G00[gIndex[b,j],gIndex[c,i],s],0];
+GF[Subscript[b_, j_,t2_:0][T], SuperDagger[Subscript[c_, i_,s_:0]][T]]:=If[MatchQ[s,t2],Gtt[gIndex[b,j],gIndex[c,i],s],0];
+GF[Subscript[b_, j_,t2_:0][T], SuperDagger[Subscript[c_, i_,s_:0]][0]]:=If[MatchQ[s,t2],Gt0[gIndex[b,j],gIndex[c,i],s],0];
+GF[Subscript[b_, j_,t2_:0][0], SuperDagger[Subscript[c_, i_,s_:0]][T]]:=If[MatchQ[s,t2],G0t[gIndex[b,j],gIndex[c,i],s],0];
+GF[Subscript[b_, j_,t2_:0][0], SuperDagger[Subscript[c_, i_,s_:0]][0]]:=If[MatchQ[s,t2],G00[gIndex[b,j],gIndex[c,i],s],0];
 GF[x_,y_]:=0;
 
 
