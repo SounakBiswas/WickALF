@@ -26,16 +26,17 @@ ferimonQ;
 addFermion[c_]:=Module[{k},
  fermionQ[Subscript[c, a_,b_]]:=True;
 fermionQ[Subscript[c, a_,b_][t_]]:=True;
+ fermionQ[c]:=True;
  fermionQ[SuperDagger[Subscript[c, a_,b_]]]:=True;
 fermionQ[SuperDagger[Subscript[c, a_,b_]][t_]]:=True;
 ];
 ClearAll[CenterDot]
-ClearAll[Format]
 ClearAll[SuperDagger]
 
 Dag[x_]:=SuperDagger[x]
 SuperDagger[Subscript[x_,a_,b_][t_]]:=SuperDagger[Subscript[x,a,b]][t]
-Subscript[HoldPattern[SuperDagger[x_]],a_,b_]:=SuperDagger[Subscript[x,a,b]]
+(*Subscript[HoldPattern[SuperDagger[x_]],a_,b_]:=SuperDagger[Subscript[x,a,b]]*)
+SuperDagger/: Subscript[HoldPattern[SuperDagger[x_]],a_,b_] := SuperDagger[Subscript[x,a,b]]
 
 (*define operator products*)
 SetAttributes[CenterDot,{Flat}]
@@ -50,12 +51,13 @@ Verbatim[CenterDot][p___,y_ ,q___]:=y CenterDot[p,q]/;(Not[MatchQ[fermionQ[y],Tr
 
 
 Format[gIndex[c_,i_],StandardForm]=Subscript[i,c];
-(*Format[HoldPattern[SuperDagger[Subscript[x_, i_,j_]]],StandardForm]:=Superscript[Subscript[x, i,j],\[Dagger]]/;(MatchQ[fermionQ[Subscript[x, i,j]],True])
-Format[HoldPattern[SuperDagger[Subscript[x_, i_,j_][t_]]],StandardForm]:=Superscript[Subscript[x, i,j],\[Dagger]][t]/;(MatchQ[fermionQ[Subscript[x, i,j]],True])*)
+Format[HoldPattern[SuperDagger[Subscript[x_, i_,j_]]],StandardForm]:=Subscript[Superscript[x,\[Dagger]], i,j]/;(MatchQ[fermionQ[Subscript[x, i,j]],True])
+Format[HoldPattern[SuperDagger[Subscript[x_, i_,j_][t_]]],StandardForm]:=Subscript[Superscript[x,\[Dagger]], i,j][t]/;(MatchQ[fermionQ[Subscript[x, i,j]],True])
 SuperDagger[HoldPattern[CenterDot[x__]]]:=CenterDot[Sequence@@(SuperDagger/@Reverse[{x}])];
 SuperDagger[x_ y_]:= Conjugate[x] SuperDagger[y]/;(Not[MatchQ[fermionQ[x],True]] && FreeQ[x,CenterDot] &&FreeQ[x,Pattern]);
 SuperDagger[x_ ]:= Conjugate[x]/;(Not[MatchQ[fermionQ[x],True]] && FreeQ[x,CenterDot]&&FreeQ[x,Pattern]);
 SuperDagger[x_+y_]:=SuperDagger[x]+SuperDagger[y];
+SuperDagger[SuperDagger[x_]]:=x
 
 
 
@@ -71,7 +73,8 @@ WickD[HoldPattern[CenterDot[x_/;FreeQ[x,CenterDot]]]]:=0
 WickD[exp:Verbatim[CenterDot][z__]]:=Plus@@((WickD[exp[[1]]\[CenterDot]exp[[#]]] Power[-1,#]WickD[CenterDot[Delete[exp,{{1},{#}}]]])&/@Range[2,Length[exp]]);
 
 
-MyDelta[{a_,i_},{b_,j_}]:= If[a===b && i===j , 1,0]
+(*MyDelta[{a_,i_},{b_,j_}]:= If[a===b && i===j , 1,0]*)
+MyDelta[{a_,i_},{b_,j_}]:= If[a===b , KroneckerDelta[i,j],0]
 
 
 (*GFT[SuperDagger[Subscript[c_, i_,s_:0][T1_]],SuperDagger[Subscript[b_, j_,t2_:0][T2_]  ]]:=0
@@ -100,17 +103,20 @@ GF[Subscript[b_, j_,t2_:0][0], SuperDagger[Subscript[c_, i_,s_:0]][0]]:=If[Match
 GF[x_,y_]:=0;
 
 
-Options[alfForm]={ifRetain->"no",SUN->"no"};
+Options[alfForm]={ifRetain->"no",SUN->"no",setDeltaToZero->"no"};
 alfForm[x_,OptionsPattern[]] := 
-Module[{rules1,rules2},
+Module[{rules1,rules2,rules3},
 rules2={};
+rules3={};
 rules1=If[MatchQ[OptionValue[ifRetain],"no"],
 {gIndex[c_,j_]:> Symbol[ToString[j]]},
 {gIndex[c_,j_]:> Symbol[ToString[j]<>ToString[c]]}];
 If[MatchQ[OptionValue[SUN],"yes"],
 rules2= (Rule[#[a1_,a2_,a3_],#[a1,a2,1]])&/@{GR,GRC,G00,Gtt,G0t,Gt0};Nothing];
+If[MatchQ[OptionValue[setDeltaToZero],"yes"],
+rules3= {Rule[KroneckerDelta[i_,j_],0]};Nothing];
 
-x //.rules1//.rules2 // FullSimplify // FortranForm
+x //.rules1//.rules2 //.rules3 // FullSimplify // FortranForm
 ]
 
 End[]
