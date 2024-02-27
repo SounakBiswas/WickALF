@@ -26,7 +26,7 @@ This is a basic Wick contractor for use with the ALF library, I hope this is goi
      2. Hermitian conjugates are specified by the Mathematica function `SuperDagger`. `SuperDagger[c]` automatically displays as $c^{\dagger}$. In Mathematica,
 you can also directly input this by going to the superscript (`ctr`+`^`) and typing the dagger (`esc`, `dg` and `esc` in sequence) to the same effect. Or you could torture yourself by typing out `SuperDagger[c]` or (after loading WickALF) `Dag[c]`.
      3.  Optionally Fermion opertors can carry a time index, specified, like other functional dependences in Mathematica, with a square bracket.
-     4.  $`c^{\dagger}_{i,\alpha}[t]`$, $c_{i,\alpha}^{\dagger}[t]$ and $(c_{i,\alpha}[t])^{\dagger}$ are all exactly equivalent. Feel free to input whichever form you like.
+     4.  $`{c^{\dagger}}_{i,\alpha}[t]`$, ${c_{i,\alpha}}^{\dagger}[t]$ and $(c_{i,\alpha}[t])^{\dagger}$ are all exactly equivalent. Feel free to input whichever form you like.
      5.  Operator products are denoted by  `CenterDot`, to distinguish by scalar products. `CenterDot[A,B]` displays as $A \cdot B$. Fortunately, `CenterDot`, is an infix operator in Mathematica, like `Plus` or `Times`, allowing us to directly type in the CenterDot by typing  `esc`,`.` and  `esc` in sequence. So just type  `A` `esc` `.` `esc` `B` to get $A \cdot B$, and you can conveniently construct any operators you like.
 
 4.   Finally, send the operator you formed into `WickD` which carries out the Wick decomposition. Two important things to note here :
