@@ -29,8 +29,6 @@ you can also directly input dagger in the superscript (`ctr`+`^`) by typing `esc
      4.  $c^{\dagger}_{i,\alpha}[t]$, $(c_{i,\alpha})^{\dagger}[t]$ and $(c_{i,\alpha}[t])^{\dagger}$ are all exactly equivalent. Feel free to input whichever form you like.
      5.  Operator products are denoted by  `CenterDot`, to distinguish by scalar products. `CenterDot[A,B]` displays as $A \cdot B$. Fortunately, `CenterDot`, is an infix operator in Mathematica, like `Plus` or `Times`, allowing us to directly type in the CenterDot by typing  `esc`,`.` and  `esc` in sequence. So just type  `A` `esc` `.` `esc` `B` to get $A \cdot B$, and you can conveniently construct any operators you like.
 
-
-
 4.   Finally, send the operator you formed into `WickD` which carries out the Wick decomposition. Two important things to note here :
      1. All fermions should carry a time index or none should. If there aren't any time indices the answer is calculated in terms of `GR` and `GRC` matrices usually employed in ALF.
      2. If fermions have time indices, they should have only two time indices, `T` and `0`, as the answer is calculated in terms of the ALF matrices `GTT`, `GT0`, `G0T` and `G00`.
