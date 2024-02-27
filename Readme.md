@@ -39,8 +39,8 @@ you can also directly input this by going to the superscript (`ctr`+`^`) and typ
     1. We always assume that the Gren function is diagonal in the flavour/colour index. If we pass `SUN->"yes"` in alfForm, all colour indices are set to 1, imposing $SU_N$ symmetry.
     2. passing ` ifRetain -> "yes"`  tells `alfForm` to preserve the fermion symbol in the indices, perhaps useful if you are working with bilayer or Kondo systems. If using one kind of fermion symbol, it is better set to "no" (default), setting things like  <code>GR[i<sub>c</sub>,j<sub>c</sub>,n]</code> to `GR(i,j,n)` instead of the redundant `GR(ic,jc,1)`.
     3. Examples: 
-        - <code>alfFrom[GR[i<sub>c</sub>,j<sub>f</sub>,n], ifRetain->"no",  SUN->"no"] </code> =  `GR(i,j,n)`
-        - <code>alfFrom[GR[i<sub>c</sub>,j<sub>f</sub>,n], ifRetain->"yes", SUN->"no"] </code> =  `GR(ic,jf,n)`
-        - <code>alfFrom[GR[i<sub>c</sub>,j<sub>f</sub>,n], ifRetain->"yes", SUN->"yes"]</code>  = `GR(ic,jf,1)`
+        - <code>alfForm[GR[i<sub>c</sub>,j<sub>f</sub>,n], ifRetain->"no",  SUN->"no"] </code> =  `GR(i,j,n)`
+        - <code>alfForm[GR[i<sub>c</sub>,j<sub>f</sub>,n], ifRetain->"yes", SUN->"no"] </code> =  `GR(ic,jf,n)`
+        - <code>alfForm[GR[i<sub>c</sub>,j<sub>f</sub>,n], ifRetain->"yes", SUN->"yes"]</code>  = `GR(ic,jf,1)`
 ## Demonstration of dimer-correlation calculation
 ![dimer correlation](demo_files/dd.png){width=70%}
